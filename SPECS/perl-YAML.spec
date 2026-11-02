@@ -7,11 +7,16 @@
 
 Name:           perl-YAML
 Version:        1.24
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        YAML Ain't Markup Language (tm)
 License:        GPL+ or Artistic
 URL:            http://search.cpan.org/dist/YAML/
 Source0:        http://search.cpan.org/CPAN/authors/id/T/TI/TINITA/YAML-%{version}.tar.gz
+# https://github.com/ingydotnet/yaml-pm/commit/471314bbdcbd62077eea32755929122aa8bd00a3
+# https://github.com/ingydotnet/yaml-pm/commit/7736f38bd02e4f9f77d5468721e3be3d7b34a8ec
+Patch0:         perl-YAML-1.24-CVE-2017-20285.patch
+# https://github.com/ingydotnet/yaml-pm/commit/bace96b5e6661d521c7c515c94a09e081c911fce
+Patch1:         perl-YAML-1.24-CVE-2019-25777.patch
 BuildArch:      noarch
 # Module Build
 BuildRequires:  coreutils
@@ -61,6 +66,8 @@ specification.
 
 %prep
 %setup -q -n YAML-%{version}
+%patch -P 0 -p1
+%patch -P 1 -p1
 
 %build
 perl Makefile.PL INSTALLDIRS=vendor NO_PACKLIST=1 NO_PERLLOCAL=1
@@ -117,6 +124,13 @@ make test
 %{_mandir}/man3/YAML::Types.3*
 
 %changelog
+* Mon Oct 12 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1.24-4
+- CVE-2017-20285 perl-YAML:1.24/perl-YAML: perl-yaml: Arbitrary destructor
+  method execution via crafted YAML document destructor method execution via
+  crafted YAML document
+- CVE-2019-25777 perl-YAML:1.24/perl-YAML: perl-yaml: Arbitrary code
+  execution via unrestricted package variable assignment
+
 * Fri Mar 29 2019 Jitka Plesnikova <jplesnik@redhat.com> - 1.24-3
 - Rebuild with enable hardening (bug #1636329)
 
